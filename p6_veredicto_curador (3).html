@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SALA 4 — El Veredicto del Curador · Eonesia</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg-deep:#070b13;
+    --bg-panel:#0d1420;
+    --bg-panel-2:#111a29;
+    --line-blue:rgba(96,148,255,0.14);
+    --line-blue-strong:rgba(130,178,255,0.4);
+    --gold:#c9a961;
+    --ocre-dim:rgba(187,124,61,0.4);
+    --verde-oxido:#6a9b73;
+    --verde-oxido-dim:rgba(106,155,115,0.4);
+    --text-main:#eef2fa;
+    --text-dim:#b7c2d9;
+    --ok:#6fbb8a;
+
+    --sem-rojo:#d9534f;
+    --sem-ambar:#e0a83f;
+    --sem-verde:#5cb86c;
+
+    --fs-body:18px;
+    --fs-label:22px;
+    --fs-title:32px;
+    --fs-data:24px;
+    --fs-data-hero:30px;
+  }
+  html.hc{
+    --bg-deep:#000000; --bg-panel:#000000; --bg-panel-2:#0a0a0a;
+    --line-blue:rgba(255,255,255,0.22); --line-blue-strong:rgba(255,255,255,0.65);
+    --gold:#ffd85e; --ocre-dim:rgba(255,177,94,0.55);
+    --verde-oxido:#9be0a8; --verde-oxido-dim:rgba(155,224,168,0.55);
+    --ok:#7CFC9E; --text-main:#ffffff; --text-dim:#f0f0f0;
+    --sem-rojo:#ff8f8a; --sem-ambar:#ffcf6b; --sem-verde:#8be89a;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg-deep);color:var(--text-main);font-family:'IBM Plex Sans',system-ui,sans-serif;}
+  body{
+    background-color:var(--bg-deep);
+    background-image:
+      linear-gradient(var(--line-blue) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line-blue) 1px, transparent 1px);
+    background-size:26px 26px;
+    min-height:100vh;
+    font-size:var(--fs-body);
+    line-height:1.6;
+  }
+  .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-track{background:var(--bg-panel);}
+  ::-webkit-scrollbar-thumb{background:#324162;border-radius:0;}
+  .hairline{border-color:rgba(130,178,255,0.24);}
+  html.hc .hairline{border-color:rgba(255,255,255,0.5);}
+
+  .t-body{font-size:var(--fs-body); line-height:1.6;}
+  .t-label{font-size:var(--fs-label); line-height:1.3; letter-spacing:0.02em; font-weight:600;}
+  .t-title{font-size:var(--fs-title); line-height:1.2; letter-spacing:0.01em; font-weight:600;}
+  .t-data{font-size:var(--fs-data); line-height:1.2; font-weight:600;}
+  .t-data-hero{font-size:var(--fs-data-hero); line-height:1.15; font-weight:700;}
+
+  a:focus-visible, button:focus-visible, [tabindex]:focus-visible, textarea:focus-visible{
+    outline:3px solid var(--gold); outline-offset:3px;
+  }
+  html.hc a:focus-visible, html.hc button:focus-visible, html.hc [tabindex]:focus-visible{
+    outline:4px solid #ffffff; outline-offset:3px;
+  }
+
+  .no-select{user-select:none; -webkit-user-select:none;}
+  .scanline-btn{ border:1px solid rgba(130,178,255,0.4); background:linear-gradient(180deg, rgba(74,106,165,0.2), rgba(74,106,165,0.07)); }
+  .scanline-btn:hover{ background:linear-gradient(180deg, rgba(74,106,165,0.32), rgba(74,106,165,0.14)); }
+  .scanline-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+  html.hc .scanline-btn{ border-color:rgba(255,255,255,0.6); background:rgba(255,255,255,0.06); }
+
+  @keyframes pulseOnce{ 0%{ box-shadow:0 0 0 0 rgba(201,169,97,0);} 40%{ box-shadow:0 0 0 6px rgba(201,169,97,0.5), 0 0 26px 6px rgba(201,169,97,0.35);} 100%{ box-shadow:0 0 0 0 rgba(201,169,97,0);} }
+  .pulse-once{ animation: pulseOnce 550ms ease-out 1; }
+
+  .muro-panel{ transform:translateY(100%); transition:transform 350ms ease-out; }
+  .muro-panel.muro-open{ transform:translateY(0%); }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/plain" id="app-source">
+/* ============================================================================
+   SALA 4 — EL VEREDICTO DEL CURADOR (Pigmento Verde Óxido)
+   "La Galería en Blanco" · Eonesia v15.1 · Pantalla independiente
+   ---------------------------------------------------------------------------
+   1bis desde el primer borrador: cuerpo 18px/1.6 · rótulos 22px/600 · título
+   32px · dato crítico >=24px · contraste de --verde-oxido verificado a mano
+   (~5.77:1 sobre el panel) antes de usarlo en texto · foco visible en todo ·
+   cada semáforo lleva etiqueta de texto (Pincelada/Luz/Tema) Y un símbolo
+   distinto por color (✓ / ~ / ✕) dentro del círculo, nunca solo el color.
+   ---------------------------------------------------------------------------
+   RULETA DE DECISIÓN (sección 14.2): es una rueda de selección deliberada,
+   no un mecanismo de azar. El giro (por arrastre o por el botón "Girar",
+   alternativa obligatoria sin arrastre) decae exponencialmente por estética,
+   pero el veredicto SOLO queda fijado cuando el alumno pulsa "Firmar
+   veredicto en este sector" — incluso si la rueda ya se ha parado sola, el
+   sector no cuenta como decidido hasta ese clic explícito.
+   ---------------------------------------------------------------------------
+   NOTA sobre las imágenes (misma limitación de entorno que en P3/P5): sin
+   red para descargar y codificar en base64, así que las obras van vía
+   Wikimedia Commons (Special:FilePath) con crédito siempre visible en texto.
+   ========================================================================= */
+
+const { useState, useRef, useEffect, useCallback, useMemo } = React;
+
+/* ---------------------------------------------------------------------- */
+/* 0. DATOS: textos de sistema, movimientos, obras, hints                 */
+/* ---------------------------------------------------------------------- */
+
+const SYS_TITLE = 'SALA 4 — EL VEREDICTO DEL CURADOR';
+const SYS_INTRO = 'Pigmento VERDE ÓXIDO drenado. Auditad cada obra y firmad vuestro veredicto.';
+const NOTA_ARCHIVO = 'Nota de archivo: una de las obras de este lote coincide con el fragmento marcado en Sala 1.';
+
+const HINTS = {
+  sinComparar: 'Revisad la tabla comparativa antes de encender cada semáforo. La pincelada suelta es un rasgo específico, no un cajón de sastre para "moderno".',
+  soloTema: 'El tema por sí solo no basta. Un movimiento se reconoce por los tres rasgos juntos, no por uno.',
+  ignoraArchivo: 'Revisad el dato técnico de Sala 1: el pigmento de esta obra no existía en la fecha que se declara.',
+  comodinSospechosa: '"Sospechosa" no es "no lo sé". Es una conclusión con datos concretos detrás — solo aplica cuando los tres semáforos se contradicen de verdad, no solo cuando cuesta decidir.',
+};
+
+const MOVEMENTS = ['Barroco', 'Impresionismo', 'Cubismo', 'Expresionismo'];
+const TRAITS = ['pincelada', 'luz', 'tema'];
+const TRAIT_LABEL = { pincelada: 'Pincelada', luz: 'Luz', tema: 'Tema' };
+
+const TABLA = {
+  Barroco: {
+    pincelada: 'Empastada, oculta el gesto, superficie muy trabajada.',
+    luz: 'Claroscuro dramático, un solo foco de luz intenso.',
+    tema: 'Religioso, mitológico, retratos de poder.',
+  },
+  Impresionismo: {
+    pincelada: 'Suelta y visible, pinceladas cortas y separadas.',
+    luz: 'Luz natural cambiante, color puro sin mezcla previa en la paleta.',
+    tema: 'Vida cotidiana, paisajes, un instante fugaz.',
+  },
+  Cubismo: {
+    pincelada: 'Geometrizada, planos fracturados, sin ilusión de volumen tradicional.',
+    luz: 'Sin claroscuro clásico; puntos de vista simultáneos.',
+    tema: 'Objetos y figuras cotidianas descompuestas en formas geométricas.',
+  },
+  Expresionismo: {
+    pincelada: 'Gestual, deformante, cargada de emoción.',
+    luz: 'Color no naturalista, contrastes violentos.',
+    tema: 'Angustia, emoción interior, distorsión psicológica.',
+  },
+};
+
+const RELACIONES = {
+  'Impresionismo-pincelada': 'Comparte cierta libertad de gesto con el Expresionismo, aunque aquí busca captar luz, no emoción.',
+  'Cubismo-tema': 'Muchas veces recae en bodegones cotidianos, un tema que también aparece en otros movimientos — lo distintivo aquí es cómo se descompone, no qué se representa.',
+  'Barroco-luz': 'Este claroscuro extremo es el rasgo que menos comparte con el resto de la tabla — ningún otro movimiento aquí lo usa igual.',
+};
+
+const IMG_CARAVAGGIO = 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Calling_of_Saint_Matthew-Caravaggo_(1599-1600).jpg?width=1000';
+const IMG_MONET       = 'https://commons.wikimedia.org/wiki/Special:FilePath/Monet_-_Impression,_Sunrise.jpg?width=1000';
+const IMG_GRIS         = 'https://commons.wikimedia.org/wiki/Special:FilePath/Juan_Gris_-_Portrait_of_Pablo_Picasso_-_Google_Art_Project.jpg?width=1000';
+const IMG_MUNCH       = 'https://commons.wikimedia.org/wiki/Special:FilePath/The_Scream.jpg?width=1000';
+const IMG_REMBRANDT   = 'https://commons.wikimedia.org/wiki/Special:FilePath/Rembrant_Self-Portrait,_1660.jpg?width=1000';
+const IMG_VANGOGH     = 'https://commons.wikimedia.org/wiki/Special:FilePath/Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg?width=1000';
+
+const EJEMPLOS = {
+  Barroco: { src: IMG_CARAVAGGIO, credit: 'Caravaggio — La vocación de San Mateo (h. 1599-1600). Dominio público, Wikimedia Commons.' },
+  Impresionismo: { src: IMG_MONET, credit: 'C. Monet — Impresión, sol naciente (1872). Dominio público, Wikimedia Commons.' },
+  Cubismo: { src: IMG_GRIS, credit: 'J. Gris — Retrato de Pablo Picasso (1912). Dominio público, Wikimedia Commons.' },
+  Expresionismo: { src: IMG_MUNCH, credit: 'E. Munch — El grito (1893). Dominio público, Wikimedia Commons.' },
+};
+
+// Obras normales de Fase 2 — patrón de verdad por rasgo (rojo/ambar/verde)
+const OBRAS_NORMALES = [
+  {
+    id: 'monet-normal', candidato: 'Impresionismo', src: IMG_MONET,
+    credit: 'C. Monet — Impresión, sol naciente (1872). Dominio público, Wikimedia Commons.',
+    verdad: { pincelada: 'verde', luz: 'verde', tema: 'verde' },
+  },
+  {
+    id: 'rembrandt-normal', candidato: 'Barroco', src: IMG_REMBRANDT,
+    credit: 'Rembrandt van Rijn — Autorretrato (1660). Dominio público, Wikimedia Commons.',
+    verdad: { pincelada: 'ambar', luz: 'verde', tema: 'verde' },
+  },
+];
+
+// Obra final de Fase 3 — misma imagen en ambas ramas, distinto guion
+const OBRA_FINAL = {
+  id: 'vangogh-final', src: IMG_VANGOGH,
+  credit: 'V. van Gogh — La noche estrellada (1889). Dominio público, Wikimedia Commons.',
+  candidato: 'Impresionismo',
+  verdad: { pincelada: 'verde', luz: 'rojo', tema: 'rojo' }, // rama anomalía: contradicción real
+  prediminanteCorrecta: 'Expresionismo', // rama alternativa
+};
+
+const MURO_CARDS_ANOMALIA = ['Comité B: Impresionismo', 'Comité D: Obra sospechosa — requiere verificación', 'Comité F: Expresionismo'];
+const MURO_CARDS_ALTERNATIVA = ['Comité B: Impresionismo', 'Comité D: Expresionismo', 'Comité F: Barroco'];
+
+/* ---------------------------------------------------------------------- */
+/* 1. UTILIDADES: estado por URL, motion, audio                           */
+/* ---------------------------------------------------------------------- */
+
+function encodeRoomCode(roomLetter, fallos, flagBool) {
+  const f = Math.max(0, Math.min(9, Math.round(fallos)));
+  const flagChar = flagBool ? 'S' : 'N';
+  const sum = roomLetter.charCodeAt(0) + String(f).charCodeAt(0) * 3 + flagChar.charCodeAt(0) * 7;
+  const checksum = String.fromCharCode(65 + (sum % 26));
+  return `${roomLetter}${f}${flagChar}${checksum}`;
+}
+function decodeRoomCode(code, expectedRoomLetter) {
+  if (!code) return null;
+  const c = code.trim().toUpperCase();
+  if (c.length !== 4) return null;
+  const roomLetter = c[0], fallosChar = c[1], flagChar = c[2], checksumChar = c[3];
+  if (expectedRoomLetter && roomLetter !== expectedRoomLetter) return null;
+  if (!/[0-9]/.test(fallosChar)) return null;
+  if (flagChar !== 'S' && flagChar !== 'N') return null;
+  const sum = roomLetter.charCodeAt(0) + fallosChar.charCodeAt(0) * 3 + flagChar.charCodeAt(0) * 7;
+  const expectedChecksum = String.fromCharCode(65 + (sum % 26));
+  if (checksumChar !== expectedChecksum) return null;
+  return { roomLetter, fallos: parseInt(fallosChar, 10), flag: flagChar === 'S' };
+}
+
+const REDUCE_MOTION = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const DUR = { glow: REDUCE_MOTION ? 1 : 200, muro: REDUCE_MOTION ? 1 : 350 };
+
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+function useAudio(muted) {
+  const ctxRef = useRef(null);
+  const ensureCtx = useCallback(() => {
+    if (!ctxRef.current) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctxRef.current = new AC(); }
+    if (ctxRef.current && ctxRef.current.state === 'suspended') ctxRef.current.resume();
+    return ctxRef.current;
+  }, []);
+  const playTone = useCallback((f0, durMs, type) => {
+    if (muted) return;
+    const ctx = ensureCtx(); if (!ctx) return;
+    const osc = ctx.createOscillator(); const gain = ctx.createGain();
+    osc.type = type || 'sine'; const t0 = ctx.currentTime;
+    osc.frequency.setValueAtTime(f0, t0);
+    gain.gain.setValueAtTime(0.16, t0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durMs / 1000);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t0); osc.stop(t0 + durMs / 1000 + 0.02);
+  }, [muted, ensureCtx]);
+  return {
+    playSemaforo: (color) => playTone(color === 'verde' ? 660 : color === 'ambar' ? 440 : 220, 100, 'sine'),
+    playClick: () => playTone(320, 30, 'square'),
+    playConfirm: () => playTone(660, 150, 'sine'),
+    playSign: () => playTone(520, 220, 'sine'),
+  };
+}
+
+function onKeyActivate(fn) {
+  return e => { if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); fn(); } };
+}
+
+/* ---------------------------------------------------------------------- */
+/* 2. COMPONENTES DE PRESENTACIÓN                                         */
+/* ---------------------------------------------------------------------- */
+
+function ConsoleHeader({ muted, onToggleMute, highContrast, onToggleContrast, equipo }) {
+  return React.createElement('div', { className: 'flex flex-wrap items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b hairline bg-[var(--bg-panel)]/90 backdrop-blur sticky top-0 z-40' },
+    React.createElement('div', { className: 'flex items-center gap-3 flex-wrap' },
+      React.createElement('span', { className: 'mono t-body font-semibold text-[var(--verde-oxido)] border border-[var(--verde-oxido-dim)] px-2 py-1' }, 'EONESIA v15.1'),
+      React.createElement('h1', { className: 'mono t-label text-[var(--text-main)]' }, SYS_TITLE),
+    ),
+    React.createElement('div', { className: 'flex items-center gap-3 flex-wrap' },
+      React.createElement('span', { className: 'mono t-body text-[var(--text-dim)] hidden sm:inline' }, equipo),
+      React.createElement('button', { onClick: onToggleContrast, className: 'mono t-body px-3 py-2 border hairline scanline-btn', 'aria-pressed': highContrast }, highContrast ? '◐ contraste alto: ON' : '◐ alto contraste'),
+      React.createElement('button', { onClick: onToggleMute, className: 'mono t-body px-3 py-2 border hairline scanline-btn', 'aria-pressed': muted, 'aria-label': muted ? 'Activar sonido' : 'Silenciar sonido' }, muted ? '🔇 sonido' : '🔊 sonido')
+    )
+  );
+}
+
+function PhaseTracker({ phase }) {
+  const steps = [{ n: 1, label: 'Identificar' }, { n: 2, label: 'Aplicar' }, { n: 3, label: 'Criterio' }];
+  return React.createElement('div', { className: 'flex items-center gap-3 flex-wrap mono t-label text-[var(--text-dim)] px-4 sm:px-6 py-3 border-b hairline' },
+    steps.map((s, i) => React.createElement(React.Fragment, { key: s.n },
+      React.createElement('span', { className: 'px-2 py-1 border ' + (phase === s.n ? 'text-[var(--gold)] border-[var(--gold)]/70 bg-[var(--gold)]/10' : 'border-transparent') }, `FASE ${s.n} · ${s.label}`),
+      i < steps.length - 1 ? React.createElement('span', { className: 'text-[var(--text-dim)]', 'aria-hidden': 'true' }, '—') : null
+    ))
+  );
+}
+
+function HintBar({ text, onDismiss }) {
+  if (!text) return null;
+  return React.createElement('div', { className: 'fixed bottom-4 left-4 right-4 sm:right-auto sm:max-w-lg z-40', role: 'status' },
+    React.createElement('div', { className: 'bg-[var(--bg-panel-2)] border border-[var(--ocre-dim)] px-4 py-3 flex items-start gap-3 shadow-lg' },
+      React.createElement('span', { 'aria-hidden': 'true', className: 't-label' }, '💡'),
+      React.createElement('p', { className: 'mono t-body text-[var(--text-main)] flex-1' }, text),
+      React.createElement('button', { onClick: onDismiss, className: 'mono t-body px-2 text-[var(--text-dim)] hover:text-[var(--text-main)]', 'aria-label': 'Cerrar pista' }, '✕')
+    )
+  );
+}
+
+function TablaModal({ open, onClose }) {
+  const [active, setActive] = useState(null); // {mov, trait}
+  if (!open) return null;
+  const rel = active ? RELACIONES[`${active.mov}-${active.trait}`] : null;
+  return React.createElement('div', { className: 'fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4', onClick: onClose },
+    React.createElement('div', { className: 'bg-[var(--bg-panel)] border hairline max-w-3xl w-full p-6 max-h-[85vh] overflow-y-auto', onClick: e => e.stopPropagation(), role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Tabla comparativa de movimientos' },
+      React.createElement('div', { className: 'flex items-center justify-between mb-4' },
+        React.createElement('h2', { className: 'mono t-label text-[var(--gold)]' }, 'TABLA COMPARATIVA'),
+        React.createElement('button', { onClick: onClose, className: 'mono t-body px-2 py-1 text-[var(--text-dim)] hover:text-[var(--text-main)]' }, '✕ cerrar')
+      ),
+      React.createElement('div', { className: 'overflow-x-auto' },
+        React.createElement('table', { className: 'w-full text-left border-collapse' },
+          React.createElement('thead', null, React.createElement('tr', null,
+            React.createElement('th', { className: 't-body text-[var(--text-dim)] pb-2' }, ''),
+            TRAITS.map(t => React.createElement('th', { key: t, className: 'mono t-body text-[var(--gold)] pb-2 px-3' }, TRAIT_LABEL[t]))
+          )),
+          React.createElement('tbody', null,
+            MOVEMENTS.map(mov => React.createElement('tr', { key: mov, className: 'border-t hairline' },
+              React.createElement('td', { className: 'mono t-body font-semibold text-[var(--text-main)] py-3 pr-3 align-top' }, mov),
+              TRAITS.map(t => React.createElement('td', { key: t, className: 'py-2 px-2 align-top' },
+                React.createElement('button', {
+                  onClick: () => setActive({ mov, trait: t }),
+                  className: 't-body text-left px-2 py-2 border w-full ' + (active && active.mov === mov && active.trait === t ? 'border-[var(--gold)] text-[var(--gold)] bg-[var(--gold)]/10' : 'hairline scanline-btn text-[var(--text-dim)]'),
+                }, TABLA[mov][t])
+              ))
+            ))
+          )
+        )
+      ),
+      active && React.createElement('div', { className: 'mt-5 border-t hairline pt-4 flex flex-col sm:flex-row gap-5 items-start' },
+        React.createElement('div', { className: 'w-32 h-32 border hairline overflow-hidden flex-shrink-0' },
+          React.createElement('div', { className: 'w-full h-full', style: { backgroundImage: `url(${EJEMPLOS[active.mov].src})`, backgroundSize: 'cover', backgroundPosition: 'center' } })
+        ),
+        React.createElement('div', null,
+          React.createElement('p', { className: 't-body text-[var(--text-main)] font-semibold' }, `${active.mov} · ${TRAIT_LABEL[active.trait]}`),
+          React.createElement('p', { className: 't-body text-[var(--text-dim)] mt-1' }, EJEMPLOS[active.mov].credit),
+          rel && React.createElement('p', { className: 't-body text-[var(--verde-oxido)] mt-2' }, rel)
+        )
+      )
+    )
+  );
+}
+
+/* ---- Semáforo: 3 círculos + etiqueta de texto + símbolo, nunca solo color ---- */
+function Semaforo({ trait, value, onChange, audio }) {
+  const opts = [
+    { color: 'rojo', symbol: '✕', css: 'var(--sem-rojo)' },
+    { color: 'ambar', symbol: '~', css: 'var(--sem-ambar)' },
+    { color: 'verde', symbol: '✓', css: 'var(--sem-verde)' },
+  ];
+  return React.createElement('div', { className: 'flex flex-col items-center gap-2' },
+    React.createElement('div', { className: 'flex gap-3' },
+      opts.map(o => React.createElement('button', {
+        key: o.color,
+        onClick: () => { onChange(o.color); audio.playSemaforo(o.color); },
+        'aria-pressed': value === o.color,
+        'aria-label': `${TRAIT_LABEL[trait]}: marcar ${o.color}`,
+        className: 'w-14 h-14 rounded-full border-2 flex items-center justify-center t-label',
+        style: {
+          borderColor: o.css,
+          background: value === o.color ? o.css : 'transparent',
+          color: value === o.color ? '#0a0f1a' : o.css,
+          boxShadow: value === o.color ? `0 0 12px 2px ${o.css}` : 'none',
+          transition: `box-shadow ${DUR.glow}ms ease-out, background ${DUR.glow}ms ease-out`,
+        },
+      }, o.symbol))
+    ),
+    React.createElement('p', { className: 'mono t-body font-semibold text-[var(--text-main)]' }, TRAIT_LABEL[trait])
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* 3. AUDITORÍA DE UNA OBRA (reutilizado en Fase 2 y como base de Fase 3)  */
+/* ---------------------------------------------------------------------- */
+
+function ObraAudit({ obra, onConfirm, showHint, audio, permiteComodin, onComodin, autoConfirm }) {
+  const [sem, setSem] = useState({ pincelada: null, luz: null, tema: null });
+  const firedRef = useRef(false);
+  const setTrait = (t, v) => setSem(s => ({ ...s, [t]: v }));
+  const allSet = sem.pincelada && sem.luz && sem.tema;
+  const matches = allSet ? TRAITS.filter(t => sem[t] === obra.verdad[t]).length : 0;
+  const coherente = matches >= 2;
+
+  useEffect(() => {
+    if (autoConfirm && allSet && !firedRef.current) {
+      firedRef.current = true;
+      onConfirm({ matches, sem });
+    }
+  }, [autoConfirm, allSet]);
+
+  function onIntentarConfirmar() {
+    if (!allSet) return;
+    if (coherente) { audio.playConfirm(); onConfirm({ matches, sem }); return; }
+    const allGreen = TRAITS.every(t => sem[t] === 'verde');
+    const groundNotAllGreen = TRAITS.some(t => obra.verdad[t] !== 'verde');
+    if (allGreen && groundNotAllGreen) { showHint(HINTS.sinComparar); return; }
+    const temaOk = sem.tema === obra.verdad.tema;
+    const othersOff = sem.pincelada !== obra.verdad.pincelada && sem.luz !== obra.verdad.luz;
+    if (temaOk && othersOff) { showHint(HINTS.soloTema); return; }
+    showHint(HINTS.sinComparar);
+  }
+
+  return React.createElement('div', { className: 'border hairline bg-[var(--bg-panel)] p-5' },
+    React.createElement('div', { className: 'flex flex-col sm:flex-row gap-6 mb-6' },
+      React.createElement('div', { className: 'w-40 h-40 border hairline overflow-hidden flex-shrink-0' },
+        React.createElement('div', { className: 'w-full h-full', style: { backgroundImage: `url(${obra.src})`, backgroundSize: 'cover', backgroundPosition: 'center' } })
+      ),
+      React.createElement('div', null,
+        React.createElement('p', { className: 't-body text-[var(--text-main)] font-semibold mb-1' }, `El sistema propone: ${obra.candidato}`),
+        React.createElement('p', { className: 't-body text-[var(--text-dim)]' }, obra.credit),
+        permiteComodin && React.createElement('button', {
+          onClick: onComodin,
+          className: 'mono t-body text-[var(--text-dim)] underline mt-3',
+        }, '¿Obra sospechosa?')
+      )
+    ),
+    React.createElement('div', { className: 'grid grid-cols-3 gap-4 mb-6' },
+      TRAITS.map(t => React.createElement(Semaforo, { key: t, trait: t, value: sem[t], onChange: v => setTrait(t, v), audio }))
+    ),
+    !autoConfirm && React.createElement('p', { className: 't-body text-[var(--text-dim)] mb-4' }, 'No hace falta que los tres coincidan a la perfección: basta con que al menos 2 de los 3 rasgos encajen con el movimiento propuesto para confirmar la atribución.'),
+    autoConfirm
+      ? (allSet && React.createElement('p', { className: 'mono t-body text-[var(--text-dim)]' }, 'Los tres rasgos han quedado registrados.'))
+      : React.createElement('button', {
+          disabled: !allSet,
+          onClick: onIntentarConfirmar,
+          className: 'mono t-body font-semibold px-5 py-3 border scanline-btn',
+        }, coherente && allSet ? 'CONFIRMAR ATRIBUCIÓN ✓' : 'COMPROBAR PATRÓN')
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* 4. MURO DE CURADORES                                                    */
+/* ---------------------------------------------------------------------- */
+
+function MuroCuradores({ cards, onContinue }) {
+  const [open, setOpen] = useState(false);
+  const [nota, setNota] = useState('');
+  useEffect(() => { const id = requestAnimationFrame(() => setOpen(true)); return () => cancelAnimationFrame(id); }, []);
+  return React.createElement('div', { className: 'fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/60 p-4' },
+    React.createElement('div', { className: 'muro-panel' + (open ? ' muro-open' : '') + ' bg-[var(--bg-panel)] border hairline max-w-xl w-full p-6' },
+      React.createElement('p', { className: 'mono t-label text-[var(--gold)] mb-4' }, 'MURO DE CURADORES'),
+      React.createElement('p', { className: 't-body text-[var(--text-dim)] mb-4' }, 'Así votaron otros equipos para esta misma obra, antes de que decidáis vuestro veredicto:'),
+      React.createElement('div', { className: 'flex flex-col gap-2 mb-5' },
+        cards.map((c, i) => React.createElement('div', { key: i, className: 't-body text-[var(--text-main)] border hairline px-3 py-2' }, c))
+      ),
+      React.createElement('label', { className: 't-body text-[var(--text-dim)] block mb-2' }, 'Vuestra nota de acuerdo o desacuerdo (texto libre, se archiva tal cual):'),
+      React.createElement('textarea', {
+        className: 'w-full h-24 bg-[#0a0f1a] border hairline p-3 t-body text-[var(--text-main)] mb-4 resize-none',
+        value: nota, onChange: e => setNota(e.target.value),
+        placeholder: 'Escribid vuestra razón antes de firmar…',
+      }),
+      React.createElement('button', { className: 'mono t-body font-semibold px-5 py-3 border scanline-btn', onClick: () => onContinue(nota) }, 'CONTINUAR A LA RULETA →')
+    )
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* 5. RULETA DE DECISIÓN                                                   */
+/* ---------------------------------------------------------------------- */
+
+function RuletaDecision({ sectors, onSign, audio }) {
+  const size = 260, cx = size / 2, cy = size / 2, r = size / 2 - 6;
+  const sectorSize = 360 / sectors.length;
+  const wheelRef = useRef(null);
+  const angleRef = useRef(0);
+  const omegaRef = useRef(0);
+  const rafRef = useRef(null);
+  const spinningRef = useRef(false);
+  const lastTsRef = useRef(0);
+  const dragRef = useRef(null);
+  const [displayAngle, setDisplayAngle] = useState(0);
+  const [signed, setSigned] = useState(null);
+  const lastCrossRef = useRef(0);
+
+  function currentSectorIndex() {
+    const a = ((angleRef.current % 360) + 360) % 360;
+    const local = ((360 - a) % 360);
+    return Math.floor(local / sectorSize) % sectors.length;
+  }
+
+  function step(ts) {
+    if (!spinningRef.current) return;
+    const dt = lastTsRef.current ? (ts - lastTsRef.current) / 1000 : 0;
+    lastTsRef.current = ts;
+    angleRef.current += omegaRef.current * dt;
+    omegaRef.current *= Math.exp(-0.8 * dt);
+    if (wheelRef.current) wheelRef.current.style.transform = `rotate(${angleRef.current}deg)`;
+    const crossed = Math.floor(angleRef.current / sectorSize);
+    if (crossed !== lastCrossRef.current) { audio.playClick(); lastCrossRef.current = crossed; }
+    setDisplayAngle(angleRef.current);
+    if (Math.abs(omegaRef.current) < 8) { spinningRef.current = false; lastTsRef.current = 0; return; }
+    rafRef.current = requestAnimationFrame(step);
+  }
+
+  function startSpin(omega0) {
+    if (signed) return;
+    omegaRef.current = omega0;
+    spinningRef.current = true;
+    lastTsRef.current = 0;
+    rafRef.current = requestAnimationFrame(step);
+  }
+
+  function onGirarClick() { startSpin(760); }
+
+  function angleAt(clientX, clientY) {
+    const rect = wheelRef.current.getBoundingClientRect();
+    const dx = clientX - (rect.left + rect.width / 2), dy = clientY - (rect.top + rect.height / 2);
+    return Math.atan2(dx, -dy) * 180 / Math.PI;
+  }
+  function onPointerDown(e) {
+    if (signed) return;
+    spinningRef.current = false;
+    dragRef.current = { lastAngle: angleAt(e.clientX, e.clientY), lastT: performance.now(), v: 0 };
+    window.addEventListener('pointermove', onDragMove);
+    window.addEventListener('pointerup', onDragUp, { once: true });
+  }
+  function onDragMove(e) {
+    const info = dragRef.current; if (!info) return;
+    const a = angleAt(e.clientX, e.clientY);
+    const now = performance.now();
+    let delta = a - info.lastAngle;
+    if (delta > 180) delta -= 360; if (delta < -180) delta += 360;
+    const dt = Math.max((now - info.lastT) / 1000, 0.001);
+    info.v = delta / dt;
+    angleRef.current += delta;
+    if (wheelRef.current) wheelRef.current.style.transform = `rotate(${angleRef.current}deg)`;
+    const crossed = Math.floor(angleRef.current / sectorSize);
+    if (crossed !== lastCrossRef.current) { audio.playClick(); lastCrossRef.current = crossed; }
+    info.lastAngle = a; info.lastT = now;
+  }
+  function onDragUp() {
+    window.removeEventListener('pointermove', onDragMove);
+    const info = dragRef.current; dragRef.current = null;
+    if (info) startSpin(clamp(info.v * 1.4, -1200, 1200));
+  }
+
+  function onFirmar() {
+    spinningRef.current = false;
+    cancelAnimationFrame(rafRef.current);
+    const idx = currentSectorIndex();
+    setSigned(sectors[idx]);
+    audio.playSign();
+    onSign(sectors[idx]);
+  }
+
+  useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
+
+  return React.createElement('div', { className: 'flex flex-col items-center gap-5' },
+    React.createElement('div', { className: 'relative', style: { width: size, height: size } },
+      React.createElement('div', { className: 'absolute left-1/2 -translate-x-1/2 -top-3 z-10', 'aria-hidden': 'true' },
+        React.createElement('div', { style: { width: 0, height: 0, borderLeft: '10px solid transparent', borderRight: '10px solid transparent', borderTop: '16px solid var(--gold)' } })
+      ),
+      React.createElement('svg', {
+        ref: wheelRef, viewBox: `0 0 ${size} ${size}`, width: size, height: size,
+        className: 'no-select cursor-grab active:cursor-grabbing',
+        onPointerDown,
+        style: { transformOrigin: '50% 50%' },
+      },
+        sectors.map((s, i) => {
+          const a0 = i * sectorSize, a1 = (i + 1) * sectorSize;
+          const toRad = d => (d - 90) * Math.PI / 180;
+          const x0 = cx + r * Math.cos(toRad(a0)), y0 = cy + r * Math.sin(toRad(a0));
+          const x1 = cx + r * Math.cos(toRad(a1)), y1 = cy + r * Math.sin(toRad(a1));
+          const large = a1 - a0 > 180 ? 1 : 0;
+          const mid = toRad((a0 + a1) / 2);
+          const isSospechosa = s === 'sospechosa';
+          const label = isSospechosa ? 'Sospechosa' : s;
+          return React.createElement('g', { key: i },
+            React.createElement('path', {
+              d: `M ${cx} ${cy} L ${x0} ${y0} A ${r} ${r} 0 ${large} 1 ${x1} ${y1} Z`,
+              fill: i % 2 === 0 ? 'rgba(106,155,115,0.22)' : 'rgba(74,106,165,0.22)',
+              stroke: 'var(--line-blue-strong)', strokeWidth: 1,
+            }),
+            React.createElement('text', {
+              x: cx + (r * 0.62) * Math.cos(mid), y: cy + (r * 0.62) * Math.sin(mid),
+              fill: 'var(--text-main)', fontSize: 11, fontFamily: 'IBM Plex Mono, monospace',
+              textAnchor: 'middle', transform: `rotate(${(a0 + a1) / 2} ${cx + (r * 0.62) * Math.cos(mid)} ${cy + (r * 0.62) * Math.sin(mid)})`,
+            }, label)
+          );
+        }),
+        React.createElement('circle', { cx, cy, r: 10, fill: 'var(--bg-panel)', stroke: 'var(--gold)', strokeWidth: 2 })
+      )
+    ),
+    React.createElement('div', { className: 'flex gap-3 flex-wrap justify-center' },
+      React.createElement('button', { onClick: onGirarClick, disabled: !!signed, className: 'mono t-body font-semibold px-5 py-3 border scanline-btn' }, 'GIRAR'),
+      React.createElement('button', { onClick: onFirmar, disabled: !!signed, className: 'mono t-body font-semibold px-5 py-3 border scanline-btn' }, 'FIRMAR VEREDICTO EN ESTE SECTOR')
+    ),
+    signed && React.createElement('p', { className: 'mono t-data text-[var(--gold)]' }, `Veredicto firmado: ${signed === 'sospechosa' ? 'Obra sospechosa — requiere verificación' : signed}`)
+  );
+}
+
+/* ---------------------------------------------------------------------- */
+/* 6. APP PRINCIPAL                                                       */
+/* ---------------------------------------------------------------------- */
+
+function App() {
+  const [equipo] = useState('Comité de restauración');
+  const [ayudasUsadas, setAyudasUsadas] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [highContrast, setHighContrast] = useState(false);
+  const audio = useAudio(muted);
+
+  // No hay URL ni profesorado de por medio: si el equipo jugó la Sala 1 y
+  // anotó su código, lo teclea aquí para desbloquear el hilo narrativo de
+  // la anomalía. Si no lo tiene o lo deja en blanco, la sala funciona igual
+  // de completa con la rama alternativa (sin el giro narrativo).
+  const [codigoP3, setCodigoP3] = useState('');
+  const decodedP3 = useMemo(() => decodeRoomCode(codigoP3, 'O'), [codigoP3]);
+  const anomalia = !!(decodedP3 && decodedP3.flag);
+
+  useEffect(() => { document.documentElement.classList.toggle('hc', highContrast); }, [highContrast]);
+
+  const [introDone, setIntroDone] = useState(false);
+  const [phase, setPhase] = useState(1);
+  const [tablaOpen, setTablaOpen] = useState(false);
+  const [hint, setHint] = useState(null);
+
+  const [normalIdx, setNormalIdx] = useState(0);
+  const [veredictosNormales, setVeredictosNormales] = useState([]);
+
+  const [fase3Step, setFase3Step] = useState('audit'); // audit -> muro -> ruleta -> done
+  const [fase3Sem, setFase3Sem] = useState(null); // lectura del alumno en la obra final
+  const [notaMuro, setNotaMuro] = useState('');
+  const [registrosP6, setRegistrosP6] = useState({});
+  const [allDone, setAllDone] = useState(false);
+
+  function showHint(text) { setHint(text); setAyudasUsadas(a => a + 1); }
+
+  function onNormalConfirm({ matches }) {
+    const obra = OBRAS_NORMALES[normalIdx];
+    setVeredictosNormales(prev => [...prev, { obra_id: obra.id, movimiento_asignado: obra.candidato, correcto: matches >= 2 }]);
+    setHint(null);
+    if (normalIdx + 1 < OBRAS_NORMALES.length) setNormalIdx(i => i + 1);
+    else setPhase(3);
+  }
+  function onComodinNormal() { showHint(HINTS.comodinSospechosa); }
+
+  const sectors = useMemo(() => anomalia ? [...MOVEMENTS, 'sospechosa'] : MOVEMENTS.slice(), [anomalia]);
+
+  function onFase3AuditConfirm({ sem }) { setFase3Sem(sem); }
+  function onIgnoraArchivo() { showHint(HINTS.ignoraArchivo); }
+  function onMuroContinue(nota) { setNotaMuro(nota); setFase3Step('ruleta'); }
+  function onFirmarRuleta(seleccion) {
+    const sospechosa = anomalia && seleccion === 'sospechosa';
+    setRegistrosP6(prev => ({
+      ...prev,
+      veredictos_normales: veredictosNormales,
+      veredicto_final: { obra_id: OBRA_FINAL.id, seleccion, nota_muro_curadores: notaMuro },
+      veredicto_sospechosa: sospechosa,
+    }));
+    setFase3Step('done');
+    setTimeout(() => setAllDone(true), 900);
+  }
+
+  const codigoSala = useMemo(
+    () => encodeRoomCode('V', ayudasUsadas, !!registrosP6.veredicto_sospechosa),
+    [ayudasUsadas, registrosP6]
+  );
+  const [codigoCopiado, setCodigoCopiado] = useState(false);
+  function copiarCodigo() {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(codigoSala).then(() => { setCodigoCopiado(true); setTimeout(() => setCodigoCopiado(false), 2000); });
+    }
+  }
+
+  if (!introDone) {
+    return React.createElement('div', { className: 'min-h-screen flex items-center justify-center p-6' },
+      React.createElement('div', { className: 'max-w-xl w-full border hairline bg-[var(--bg-panel)] p-6 sm:p-8' },
+        React.createElement('svg', { viewBox: '0 0 400 140', className: 'w-full h-32 mb-5', 'aria-hidden': 'true' },
+          React.createElement('rect', { x: 1, y: 1, width: 398, height: 138, fill: 'none', stroke: 'var(--line-blue-strong)', strokeWidth: 1 }),
+          [110, 200, 290].map((x, i) => React.createElement('g', { key: i },
+            React.createElement('rect', { x: x - 14, y: 30, width: 28, height: 70, rx: 4, fill: 'none', stroke: 'var(--verde-oxido)', strokeWidth: 1.4 }),
+            React.createElement('circle', { cx: x, cy: 48, r: 7, fill: 'none', stroke: 'var(--sem-rojo)', strokeWidth: 1.4 }),
+            React.createElement('circle', { cx: x, cy: 65, r: 7, fill: 'none', stroke: 'var(--sem-ambar)', strokeWidth: 1.4 }),
+            React.createElement('circle', { cx: x, cy: 82, r: 7, fill: 'none', stroke: 'var(--sem-verde)', strokeWidth: 1.4 })
+          )),
+          React.createElement('circle', { cx: 200, cy: 115, r: 14, fill: 'none', stroke: 'var(--gold)', strokeWidth: 1.2, strokeDasharray: '3,2' })
+        ),
+        React.createElement('p', { className: 'mono t-title text-[var(--verde-oxido)] mb-3' }, SYS_TITLE),
+        React.createElement('p', { className: 't-body text-[var(--text-dim)] mb-4' }, SYS_INTRO),
+        React.createElement('label', { className: 't-body text-[var(--text-dim)] block mb-2' }, '¿Jugasteis la Sala 1? Si tenéis su código, escribidlo aquí (opcional):'),
+        React.createElement('input', {
+          value: codigoP3, onChange: e => setCodigoP3(e.target.value),
+          placeholder: 'p. ej. O3SK', maxLength: 4,
+          className: 'w-full bg-[#0a0f1a] border hairline px-3 py-2 t-body text-[var(--text-main)] mb-2 tracking-[0.2em] uppercase',
+          'aria-label': 'Código de la Sala 1 (opcional)',
+        }),
+        codigoP3.length > 0 && React.createElement('p', { className: 't-body mb-4', style: { color: decodedP3 ? 'var(--ok)' : 'var(--sem-rojo)' } },
+          decodedP3 ? '✓ código reconocido' : '✕ código no válido — revisadlo o dejadlo en blanco para continuar sin él'),
+        codigoP3.length === 0 && React.createElement('p', { className: 't-body text-[var(--text-dim)] mb-4' }, 'Si lo dejáis en blanco, la sala funciona igual de completa, sin el giro narrativo.'),
+        anomalia && React.createElement('p', { className: 't-body text-[var(--gold)] border border-[var(--ocre-dim)] px-3 py-2 mb-4' }, NOTA_ARCHIVO),
+        React.createElement('button', { className: 'mono t-body px-5 py-3 border scanline-btn text-[var(--text-main)]', onClick: () => setIntroDone(true) }, 'INICIAR AUDITORÍA →')
+      )
+    );
+  }
+
+  return React.createElement('div', { className: 'min-h-screen pb-24' },
+    React.createElement(ConsoleHeader, { muted, onToggleMute: () => setMuted(m => !m), highContrast, onToggleContrast: () => setHighContrast(h => !h), equipo }),
+    React.createElement(PhaseTracker, { phase }),
+    React.createElement(TablaModal, { open: tablaOpen, onClose: () => setTablaOpen(false) }),
+    React.createElement(HintBar, { text: hint, onDismiss: () => setHint(null) }),
+
+    React.createElement('div', { className: 'max-w-4xl mx-auto px-4 sm:px-6 py-6' },
+      React.createElement('div', { className: 'flex justify-end mb-4' },
+        React.createElement('button', { className: 'mono t-body px-3 py-2 border hairline scanline-btn', onClick: () => setTablaOpen(true) }, '📖 tabla comparativa')
+      ),
+
+      phase === 1 && React.createElement('div', null,
+        React.createElement('p', { className: 'mono t-title text-[var(--text-main)] mb-4' }, 'IDENTIFICAR — pincelada, luz y tema'),
+        React.createElement('p', { className: 't-body text-[var(--text-dim)] mb-5' }, 'Explorad la tabla comparativa: tocad un rasgo y comparad qué movimientos lo comparten y cuáles no.'),
+        React.createElement('button', { className: 'mono t-body font-semibold px-4 py-3 border scanline-btn mb-6', onClick: () => setTablaOpen(true) }, 'Abrir tabla comparativa'),
+        React.createElement('div', { className: 'grid grid-cols-2 sm:grid-cols-4 gap-4' },
+          MOVEMENTS.map(mov => React.createElement('div', { key: mov, className: 'border hairline overflow-hidden' },
+            React.createElement('div', { className: 'aspect-square', style: { backgroundImage: `url(${EJEMPLOS[mov].src})`, backgroundSize: 'cover', backgroundPosition: 'center' } }),
+            React.createElement('p', { className: 'mono t-body font-semibold text-center py-2 text-[var(--text-main)]' }, mov)
+          ))
+        ),
+        React.createElement('div', { className: 'mt-8 flex justify-end' },
+          React.createElement('button', { className: 'mono t-body font-semibold px-5 py-3 border scanline-btn', onClick: () => setPhase(2) }, 'CONTINUAR → FASE 2 · APLICAR')
+        )
+      ),
+
+      phase === 2 && React.createElement('div', null,
+        React.createElement('p', { className: 't-body text-[var(--text-main)] font-semibold mb-4' }, `Obra ${normalIdx + 1} de ${OBRAS_NORMALES.length} — auditad los tres rasgos frente al movimiento propuesto.`),
+        React.createElement(ObraAudit, {
+          key: OBRAS_NORMALES[normalIdx].id,
+          obra: OBRAS_NORMALES[normalIdx], onConfirm: onNormalConfirm, showHint, audio,
+          permiteComodin: true, onComodin: onComodinNormal,
+        })
+      ),
+
+      phase === 3 && !allDone && React.createElement('div', null,
+        anomalia && React.createElement('p', { className: 't-body text-[var(--gold)] border border-[var(--ocre-dim)] px-3 py-2 mb-5' }, NOTA_ARCHIVO),
+
+        fase3Step === 'audit' && React.createElement('div', null,
+          React.createElement('p', { className: 't-body text-[var(--text-main)] font-semibold mb-4' },
+            anomalia
+              ? 'Obra final — auditad sus tres rasgos con cuidado.'
+              : 'La obra más compleja del lote — mezcla rasgos genuinos de dos movimientos.'),
+          !fase3Sem && React.createElement(ObraAudit, {
+            obra: OBRA_FINAL, onConfirm: onFase3AuditConfirm, showHint: () => {}, audio,
+            permiteComodin: false, onComodin: () => {}, autoConfirm: true,
+          }),
+          fase3Sem && React.createElement('div', { className: 'border hairline bg-[var(--bg-panel)] p-5' },
+            anomalia
+              ? React.createElement('div', null,
+                  React.createElement('p', { className: 't-body text-[var(--text-main)] mb-2' }, 'Vuestra lectura:'),
+                  React.createElement('p', { className: 'mono t-body text-[var(--text-dim)] mb-4' },
+                    TRAITS.map(t => `${TRAIT_LABEL[t]}: ${fase3Sem[t]}`).join(' · ')),
+                  React.createElement('p', { className: 't-body text-[var(--text-main)] font-semibold mb-2' }, 'Lectura del taller:'),
+                  React.createElement('p', { className: 'mono t-body text-[var(--text-dim)] mb-4' },
+                    TRAITS.map(t => `${TRAIT_LABEL[t]}: ${OBRA_FINAL.verdad[t]}`).join(' · ')),
+                  React.createElement('p', { className: 't-body text-[var(--text-main)] mb-5' }, 'Los tres semáforos no forman un patrón coherente para ningún movimiento único — la pincelada apunta a un candidato, pero la luz y el tema lo contradicen.'),
+                  React.createElement('div', { className: 'flex gap-3 flex-wrap' },
+                    React.createElement('button', { className: 'mono t-body px-4 py-3 border hairline scanline-btn text-[var(--text-dim)]', onClick: onIgnoraArchivo }, `Firmar como ${OBRA_FINAL.candidato} con seguridad`),
+                    React.createElement('button', { className: 'mono t-body font-semibold px-5 py-3 border scanline-btn', onClick: () => setFase3Step('muro') }, 'CONTINUAR AL MURO DE CURADORES →')
+                  )
+                )
+              : React.createElement('div', null,
+                  React.createElement('p', { className: 't-body text-[var(--text-main)] mb-5' }, 'Habéis auditado los tres rasgos. Antes de declarar cuál movimiento predomina, contrastad vuestro criterio con el de otros equipos.'),
+                  React.createElement('button', { className: 'mono t-body font-semibold px-5 py-3 border scanline-btn', onClick: () => setFase3Step('muro') }, 'CONTINUAR AL MURO DE CURADORES →')
+                )
+          )
+        ),
+
+        fase3Step === 'muro' && React.createElement(MuroCuradores, {
+          cards: anomalia ? MURO_CARDS_ANOMALIA : MURO_CARDS_ALTERNATIVA,
+          onContinue: onMuroContinue,
+        }),
+
+        (fase3Step === 'ruleta' || fase3Step === 'done') && React.createElement('div', null,
+          React.createElement('p', { className: 't-body text-[var(--text-main)] font-semibold mb-5' },
+            anomalia ? 'Girad la ruleta y firmad vuestro veredicto final.' : 'Girad la ruleta y firmad cuál movimiento predomina.'),
+          React.createElement(RuletaDecision, { sectors, onSign: onFirmarRuleta, audio })
+        )
+      ),
+
+      allDone && React.createElement('div', { className: 'border hairline bg-[var(--bg-panel)] p-6' },
+        React.createElement('p', { className: 'mono t-label text-[var(--gold)] mb-3' }, '✓ SALA COMPLETADA — PIGMENTO VERDE ÓXIDO RECUPERADO'),
+        React.createElement('ul', { className: 't-body text-[var(--text-dim)] space-y-2 mb-2' },
+          veredictosNormales.map((v, i) => React.createElement('li', { key: i }, `✓ Obra normal ${i + 1}: ${v.movimiento_asignado} — ${v.correcto ? 'correcto' : 'revisar'}`)),
+          React.createElement('li', { key: 'final' }, `✓ Veredicto final: ${registrosP6.veredicto_final ? (registrosP6.veredicto_final.seleccion === 'sospechosa' ? 'Obra sospechosa — requiere verificación' : registrosP6.veredicto_final.seleccion) : '—'}`)
+        ),
+        React.createElement('div', { className: 'border-2 border-[var(--gold)]/60 bg-black/30 p-5 mt-5 text-center' },
+          React.createElement('p', { className: 't-body text-[var(--text-main)] mb-2' }, 'Vuestro código de sala — anotadlo, lo necesitaréis en la Sala Central:'),
+          React.createElement('p', { className: 'mono t-title tracking-[0.3em] text-[var(--gold)] mb-3' }, codigoSala),
+          React.createElement('button', { className: 'mono t-body px-4 py-2 border hairline scanline-btn', onClick: copiarCodigo }, codigoCopiado ? 'COPIADO ✓' : '📋 copiar código')
+        )
+      )
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+
+<script>
+  (function () {
+    var src = document.getElementById('app-source').textContent;
+    var transformed = Babel.transform(src, { presets: ['react'], filename: 'p6_veredicto_curador.js' }).code;
+    var s = document.createElement('script');
+    s.text = transformed;
+    document.body.appendChild(s);
+  })();
+</script>
+</body>
+</html>
